@@ -253,3 +253,225 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* ============================================================
+   标准检索 → 项目转入分析 → 分析办理依据 链路样式
+   ============================================================ */
+.context-hint {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: #eef4ff;
+  border: 1px solid #c7d8f5;
+  border-radius: 8px;
+  color: #1d4ed8;
+  font-size: 13px;
+}
+.exact-standard-item select {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #9eafa4;
+  border-radius: 6px;
+  max-width: 100%;
+  background: #fff;
+  min-height: 37px;
+}
+.handoff-col { white-space: nowrap; }
+.handoff-cell { white-space: nowrap; }
+.handoff-btn { white-space: nowrap; }
+/* 390px 窄屏下表体可横向滚动，把「办理/转入分析」列钉在右侧，保证入口始终可达 */
+.data-table th.handoff-col,
+.data-table td.handoff-cell {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: #fff;
+  box-shadow: -8px 0 10px -8px rgba(16, 24, 40, 0.25);
+}
+.data-table th.handoff-col {
+  z-index: 3;
+  background: #e6ede7;
+}
+
+.handoff-panel {
+  margin: 14px 0 18px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+.handoff-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.handoff-head h3 { margin: 0; font-size: 18px; }
+.handoff-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.context-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.context-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fbfdfc;
+  min-width: 0;
+}
+.context-card h4 { margin: 0 0 8px; font-size: 14px; }
+.context-facts { margin: 0; display: grid; gap: 8px; }
+.context-facts > div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }
+.context-facts dt { font-size: 12px; color: var(--muted); padding-top: 3px; }
+.context-facts dd { margin: 0; font-size: 13px; line-height: 1.55; word-break: break-word; }
+.standard-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+  background: #e7f0ff;
+  color: #1d4ed8;
+  border: 1px solid #b9cffb;
+  white-space: nowrap;
+}
+.standard-badge.exact { background: #e3f6ec; color: #166534; border-color: #a7dfc0; font-size: 15px; padding: 3px 12px; }
+.standard-badge.other { background: #fdf1e7; color: #b45309; border-color: #f3d2ae; }
+.standard-name { margin-left: 8px; color: var(--muted); font-size: 12px; }
+.method-chip {
+  display: inline-block;
+  margin: 0 6px 4px 0;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #eef2f7;
+  border: 1px solid var(--border);
+  color: #334155;
+}
+.method-chip.preferred { background: #e7f0ff; border-color: #b9cffb; color: #1d4ed8; }
+.method-chip.blocked { background: #fdecec; border-color: #f3b6b6; color: #b42318; }
+.basis-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.warn-box {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff7ed;
+  border: 1px solid #f3d2ae;
+  color: #9a3412;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.sibling-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px dashed #d9a066;
+  border-radius: 10px;
+  background: #fffaf3;
+}
+.sibling-box h4 { margin: 0 0 8px; font-size: 13px; color: #9a3412; }
+.sibling-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sibling-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.sibling-meta { color: var(--muted); flex: 1 1 180px; min-width: 0; }
+.btn.linklike {
+  border: none;
+  background: none;
+  color: var(--brand);
+  padding: 0 4px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.desk-message {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.desk-message.ok { background: #e7f6ee; border: 1px solid #a7dfc0; color: #166534; }
+.desk-message.error { background: #fdecec; border: 1px solid #f3b6b6; color: #b42318; }
+.choose-list { display: grid; gap: 10px; margin-top: 10px; }
+.choose-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.case-section, .other-section { margin-top: 14px; }
+.case-section h4, .other-section h4 { margin: 0 0 8px; font-size: 14px; }
+.empty-inline { color: var(--muted); font-size: 13px; }
+.case-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.case-card.is-confirmed { border-color: #a7dfc0; background: #f7fdf9; }
+.case-card.is-blocked { border-color: #f3b6b6; background: #fff8f8; }
+.case-card.other { background: #fffaf3; border-style: dashed; }
+.case-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.case-id { font-weight: 700; font-size: 13px; }
+.status-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #eef2f7;
+  color: #475569;
+  border: 1px solid var(--border);
+}
+.status-pill[data-status="待确认"] { background: #fff4e0; color: #b45309; border-color: #f0d2a3; }
+.status-pill[data-status="已确认"] { background: #e3f6ec; color: #166534; border-color: #a7dfc0; }
+.status-pill[data-status="草稿"] { background: #eef2f7; color: #475569; }
+.status-pill[data-status="已撤回"] { background: #fdecec; color: #b42318; border-color: #f3b6b6; }
+.link-tier { font-size: 12px; color: var(--muted); }
+.case-facts {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.case-facts > span { display: inline-flex; align-items: center; gap: 6px; }
+.case-facts label { color: var(--muted); font-size: 12px; }
+.check-area { margin-top: 10px; }
+.check-line { margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
+.check-line.ok { color: #166534; }
+.check-line.bad { color: #b42318; }
+.block-reason { margin: 0 0 8px; font-size: 12px; color: #b42318; line-height: 1.6; }
+.case-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.recheck-note { margin: 8px 0 0; font-size: 12px; color: #1d4ed8; line-height: 1.6; }
+.confirmed-basis {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eef9f2;
+  border: 1px solid #c4e8d2;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.confirmed-basis p { margin: 0 0 4px; font-weight: 700; color: #166534; }
+.confirmed-basis ul { margin: 0; padding-left: 18px; }
+@media (max-width: 720px) {
+  .handoff-panel { padding: 12px; }
+  .context-facts > div { grid-template-columns: 84px 1fr; }
+  .case-actions .btn { flex: 1 1 auto; }
+  .handoff-btn { padding: 6px 10px; font-size: 13px; }
+}

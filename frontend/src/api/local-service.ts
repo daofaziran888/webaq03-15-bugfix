@@ -1,10 +1,27 @@
 import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
+import { foldCode } from '@/data/standards'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
 
 // 会写进数据的「往回走」动作：命中就把这条记录标成异常态，看板上能一眼看出来。
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
+
+/**
+ * 这些字段是精确业务编号，必须整值相等（折叠空白/大小写后）。
+ * 典型陷阱：按检测标准查 CL-1 时，includes('CL-1') 会把 CL-10 也带出来；
+ * CL-1 与 CL-10 是两张不同材料的标准，不能混着受理。
+ */
+const EXACT_MATCH_FIELDS = new Set(['检测标准', '标准编号'])
+
+function fieldMatches(rowValue: unknown, queryValue: string, field: string): boolean {
+  const cell = String(rowValue ?? '')
+  const query = queryValue.trim()
+  if (EXACT_MATCH_FIELDS.has(field)) {
+    return foldCode(cell) === foldCode(query)
+  }
+  return cell.includes(query)
+}
 
 export function moduleMeta(key: string): ModuleMeta {
   const meta = MODULE_BY_KEY.get(key)
@@ -20,7 +37,7 @@ export function filterRows(rows: EntryRow[], filters: Record<string, string>): E
     return rows
   }
   return rows.filter((row) =>
-    pairs.every(([field, value]) => String(row[field] ?? '').includes(value.trim())),
+    pairs.every(([field, value]) => fieldMatches(row[field], value, field)),
   )
 }
 
@@ -45,7 +62,7 @@ export function createEntry(key: string, values: Record<string, string>): Action
     abnormal: false,
   }
   saveRows(key, [...rows, entry])
-  return { ok: true, message: `${meta.entity}已登记` }
+  return { ok: true, message: `${meta.entity}已登记`, id: entry.id }
 }
 
 export function runAction(key: string, id: number, action: string): ActionResult {
@@ -82,6 +99,64 @@ export function runAction(key: string, id: number, action: string): ActionResult
 export function resetModule(key: string): PageResult {
   resetRows(key)
   return listEntries(key)
+}
+
+/** 读取单条记录 */
+export function getEntry(key: string, id: number): EntryRow | undefined {
+  return listRows(key).find((row) => Number(row.id) === id)
+}
+
+/**
+ * 分析记录核对确认落盘：
+ * - 状态进入「已确认」；
+ * - 把核对时的真实标准、方法依据版本与依据说明快照到记录上；
+ * - 身份字段（检测标准、方法编号）只在为空时补写，绝不覆盖成另一个标准/方法。
+ */
+export function confirmAnalysisEntry(
+  id: number,
+  stamps: Record<string, string>,
+): ActionResult {
+  const key = 'analysis'
+  const rows = listRows(key)
+  const index = rows.findIndex((row) => Number(row.id) === id)
+  if (index < 0) {
+    return { ok: false, message: `没有找到编号为 ${id} 的分析记录` }
+  }
+  const current = rows[index]
+  const identityFields = ['检测标准', '方法编号', '样品编号', '来源项目ID', '办理项目ID']
+  const safeStamps: Record<string, string> = {}
+  for (const [field, value] of Object.entries(stamps)) {
+    if (value === undefined || value === null || String(value) === '') continue
+    const existing = current[field]
+    if (identityFields.includes(field) && existing !== undefined && String(existing).trim() !== '') {
+      // 已有真实身份快照：保持当时的标准/方法，不能被本次查询选择顶替
+      continue
+    }
+    safeStamps[field] = String(value)
+  }
+  const updated: EntryRow = {
+    ...current,
+    ...safeStamps,
+    status: '已确认',
+    pending: false,
+  }
+  const next = [...rows]
+  next[index] = updated
+  saveRows(key, next)
+  return { ok: true, message: `分析记录 ${id} 已核对确认，真实标准与方法依据已随记录留存` }
+}
+
+/** 给记录追加/更新任意附注类字段（如重新核对结论），不改变状态。 */
+export function patchEntry(key: string, id: number, patch: Record<string, string>): ActionResult {
+  const rows = listRows(key)
+  const index = rows.findIndex((row) => Number(row.id) === id)
+  if (index < 0) {
+    return { ok: false, message: `没有找到编号为 ${id} 的记录` }
+  }
+  const next = [...rows]
+  next[index] = { ...rows[index], ...patch }
+  saveRows(key, next)
+  return { ok: true, message: '记录已更新' }
 }
 
 function csvCell(value: unknown): string {

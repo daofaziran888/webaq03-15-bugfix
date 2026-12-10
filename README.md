@@ -70,3 +70,20 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `lab-analysis-desk:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 标准检索 → 项目转入分析 → 分析确认 链路
+
+- 检测标准是**精确身份**：`CL-1` 与 `CL-10` 即使只多一个数字也是两张不同材料的标准。
+  `local-service.filterRows` 对 `检测标准`/`标准编号` 按折叠后整值相等匹配，
+  按 `CL-1` 查询不会带出 `CL-10`；项目页另有「精确标准筛选」下拉，走同一套匹配。
+- 项目行的「转入分析」（以及「设定项目」落定后）携带 `projectId` + `sample` + `standard`
+  跳转到 `/analysis`（深链 `/analysis/handle/:projectId` 等价）。分析台以**项目行 id**
+  为权威身份解析上下文，同一样品下的 CL-1/CL-10 记录不会互相顶替；筛选条件同步到
+  URL query，浏览器返回项目页后仍恢复当时的 CL-1 检索并可再次进入同一办件。
+- 标准允许的方法与版本依据在 `frontend/src/data/standards.ts`：CL-1 当前首选 M2、
+  明确允许 M1 与 M2（办理期间首选由 M1 变更为 M2）。确认分析时由
+  `frontend/src/domain/handoff.ts` 核对方法适用性：M1 仍允许时可沿用实测 M1 确认，
+  并把真实标准、依据版本与适用说明快照到分析记录；若当前依据已不允许 M1，确认被阻断，
+  且绝不会把 M1 结果改以 M2 名义确认。目录可用 localStorage
+  `lab-analysis-desk:standards` 或 entries 负载中的 `standards/standardCatalog` 覆盖。
+
